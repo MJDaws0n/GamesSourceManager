@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="UTF-8">
+	<title>Games Source Manager</title>
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+	<script src="https://cdn.tailwindcss.com"></script>
+	<script>
+		const appData = [];
+	</script>
+	<style>
+		/* Custom scrollbar for dark theme */
+		::-webkit-scrollbar {
+			width: 8px;
+			height: 8px;
+		}
+		
+		::-webkit-scrollbar-track {
+			background: #1f2937;
+			/* dark gray */
+		}
+		
+		::-webkit-scrollbar-thumb {
+			background-color: #4b5563;
+			/* medium gray */
+			border-radius: 4px;
+		}
+	</style>
+</head>
+<body class="bg-gray-900 text-gray-200 font-inter min-h-screen flex">
+	<!-- Sidebar / Menu -->
+	<nav class="w-60 bg-gray-800 flex flex-col p-6 space-y-8">
+		<h1 class="text-2xl font-bold mb-6 text-white">Games Source Manager</h1>
+		<ul class="flex flex-col space-y-4 text-gray-300">
+			<li class="cursor-pointer px-3 py-2 rounded-md hover:bg-gray-700 transition-colors duration-200 flex items-center space-x-3 font-semibold">
+				<i class="fas fa-gamepad"></i>
+				<span>Library</span>
+			</li>
+			<li class="cursor-pointer px-3 py-2 rounded-md hover:bg-gray-700 transition-colors duration-200 flex items-center space-x-3 font-semibold">
+				<i class="fas fa-store"></i>
+				<span>Store</span>
+			</li>
+			<li class="cursor-pointer px-3 py-2 rounded-md hover:bg-gray-700 transition-colors duration-200 flex items-center space-x-3 font-semibold">
+				<i class="fas fa-trophy"></i>
+				<span>Leaderboard</span>
+			</li>
+			<li class="cursor-pointer px-3 py-2 rounded-md hover:bg-gray-700 transition-colors duration-200 flex items-center space-x-3 font-semibold">
+				<i class="fas fa-cog"></i>
+				<span>Settings</span>
+			</li>
+		</ul>
+	</nav>
+	<!-- Main Content -->
+	<main class="flex-1 flex flex-col p-6 relative">
+		<!-- Top bar with profile icon -->
+		<header class="flex justify-end mb-6">
+			<button id="profileBtn" aria-label="User Profile" class="relative text-gray-300 hover:text-white focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 rounded-full">
+				<i class="fas fa-user-circle fa-2x"></i>
+			</button>
+		</header>
+		<!-- Game list -->
+		<section class="flex-1 overflow-y-auto">
+			<ul class="space-y-4" id="gameList"></ul>
+		</section>
+		<!-- Add Game Button -->
+		<div class="mt-6">
+			<button class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 transition-colors duration-200 rounded-md font-semibold text-white shadow-md"> Add Game </button>
+		</div>
+		<!-- Profile Modal -->
+		<div id="profileModal" class="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300" aria-hidden="true">
+			<div class="bg-gray-800 rounded-lg p-8 w-96 max-w-full text-gray-200 shadow-lg" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+				<h2 id="profileTitle" class="text-2xl font-semibold mb-6">User Information</h2>
+				<form class="space-y-4">
+					<div>
+						<label for="userName" class="block text-sm font-medium mb-1">Name</label>
+						<input type="text" id="userName" name="userName" value="Jane Doe" class="w-full rounded-md bg-gray-700 border border-gray-600 text-gray-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+					</div>
+					<div>
+						<label for="userEmail" class="block text-sm font-medium mb-1">Email</label>
+						<input type="email" id="userEmail" name="userEmail" value="jane.doe@example.com" class="w-full rounded-md bg-gray-700 border border-gray-600 text-gray-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+					</div>
+					<div>
+						<label for="memberSince" class="block text-sm font-medium mb-1">Member since</label>
+						<input type="text" id="memberSince" name="memberSince" value="January 2022" readonly class="w-full rounded-md bg-gray-700 border border-gray-600 text-gray-400 cursor-not-allowed px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+					</div>
+					<div class="flex justify-between mt-6">
+						<button id="updateProfile" type="button" class="px-4 py-3 bg-indigo-600 hover:bg-indigo-700 rounded-md font-semibold text-white transition-colors duration-200"> Update </button>
+						<button id="closeProfile" type="button" class="px-4 py-3 bg-red-600 hover:bg-red-700 rounded-md font-semibold text-white transition-colors duration-200"> Close </button>
+					</div>
+				</form>
+			</div>
+		</div>
+		<!-- Confirm delete modal -->
+		<div id="deleteModal" class="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center pointer-events-none transition-opacity duration-300 opacity-0" aria-hidden="true">
+			<div class="bg-gray-800 rounded-lg p-8 w-96 max-w-full text-gray-200 shadow-lg" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+				<h2 id="deleteConfirmText" class="text-2xl font-semibold mb-6">Are you sure you want to delete {da game}</h2>
+				<form class="space-y-4">
+					<div class="flex justify-between mt-6">
+						<button id="close-delete" type="button" class="px-10 py-3 bg-indigo-600 hover:bg-indigo-700 rounded-md font-semibold text-white transition-colors duration-200"> Close </button>
+						<button id="confirm-delete" type="button" class="px-10 py-3 bg-red-600 hover:bg-red-700 rounded-md font-semibold text-white transition-colors duration-200"> Delete </button>
+					</div>
+				</form>
+			</div>
+		</div>
+		<!-- Edit Game Modal -->
+		<div id="editGameModal" class="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center transition-opacity duration-300 pointer-events-none opacity-0" aria-hidden="true">
+			<div class="bg-gray-800 rounded-lg p-8 w-96 max-w-full text-gray-200 shadow-lg" role="dialog" aria-modal="true" aria-labelledby="editGameTitle">
+				<h2 id="editGameTitle" class="text-2xl font-semibold mb-6">Edit {da game}</h2>
+				<form id="editGameForm" class="space-y-4">
+					<div>
+						<label for="gameNameEdit" class="block text-sm font-medium mb-1">Name</label>
+						<input type="text" id="gameNameEdit" name="gameNameEdit" placeholder="Enter game name" required class="w-full rounded-md bg-gray-700 border border-gray-600 text-gray-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+					</div>
+					<div>
+						<label for="gameIconEdit" class="block text-sm font-medium mb-1">Game Icon</label>
+						<button type="button" id="gameIconEditBtn" class="file-select-button" aria-label="Select game icon file">
+							<i class="fas fa-image"></i>
+							<span>Select game icon file</span>
+						</button>
+						<script>
+							document.getElementById('gameIconEditBtn').addEventListener('click', async function() {
+								appData.socket.send(JSON.stringify({
+									action: 'gameIconEdit'
+								}));
+								disableApp();
+							});
+						</script>
+					</div>
+					<div>
+						<label for="gameExecutableEdit" class="block text-sm font-medium mb-1">Executable</label>
+						<button type="button" id="gameExecutableEditBtn" class="file-select-button" aria-label="Select executable file">
+							<i class="fas fa-file"></i>
+							<span>Select executable file</span>
+						</button>
+						<script>
+							document.getElementById('gameExecutableEditBtn').addEventListener('click', async function() {
+								appData.socket.send(JSON.stringify({
+									action: 'gameExecutableEdit'
+								}));
+								disableApp();
+							});
+						</script>
+					</div>
+					<div>
+						<label for="gameExecLocationEdit" class="block text-sm font-medium mb-1">Executable Location (Usually same as game)</label>
+						<button type="button" id="gameExecLocationEditBtn" class="file-select-button" aria-label="Select executable location folder">
+							<i class="fas fa-folder"></i>
+							<span>Select executable location</span>
+						</button>
+						<script>
+							document.getElementById('gameExecLocationEditBtn').addEventListener('click', async function() {
+								appData.socket.send(JSON.stringify({
+									action: 'gameExecLocationEdit'
+								}));
+								disableApp();
+							});
+						</script>
+					</div>
+					<div class="flex justify-end space-x-4 mt-6">
+						<button type="button" id="cancelEditGame" class="px-4 py-2 bg-gray-600 hover:bg-gray-700 rounded-md font-semibold text-white transition-colors duration-200"> Cancel </button>
+						<button type="submit" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 rounded-md font-semibold text-white transition-colors duration-200" id="editGameBtn"> Save Game </button>
+					</div>
+				</form>
+			</div>
+		</div>
+
+		<!-- Add Game Modal -->
+		<div id="addGameModal" class="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300" aria-hidden="true">
+			<div class="bg-gray-800 rounded-lg p-8 w-96 max-w-full text-gray-200 shadow-lg" role="dialog" aria-modal="true" aria-labelledby="addGameTitle">
+				<h2 id="addGameTitle" class="text-2xl font-semibold mb-6">Add New Game</h2>
+				<form id="addGameForm" class="space-y-4">
+					<div>
+						<label for="gameName" class="block text-sm font-medium mb-1">Name</label>
+						<input type="text" id="gameName" name="gameName" placeholder="Enter game name" required class="w-full rounded-md bg-gray-700 border border-gray-600 text-gray-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+					</div>
+					<div>
+						<label for="gameIcon" class="block text-sm font-medium mb-1">Game Icon</label>
+						<button type="button" id="gameIconBtn" class="file-select-button" aria-label="Select game icon file">
+							<i class="fas fa-image"></i>
+							<span>Select game icon file</span>
+						</button>
+						<script>
+							document.getElementById('gameIconBtn').addEventListener('click', async function() {
+								appData.socket.send(JSON.stringify({
+									action: 'gameIcon'
+								}));
+								disableApp();
+							});
+						</script>
+					</div>
+					<style>
+						.file-select-button {
+							width: 100%;
+							display: flex;
+							align-items: center;
+							justify-content: flex-start;
+							gap: 0.5rem;
+							padding: 0.5rem 0.75rem;
+							background-color: #374151;
+							/* bg-gray-700 */
+							border: 1px solid #4b5563;
+							/* border-gray-600 */
+							border-radius: 0.375rem;
+							/* rounded-md */
+							color: #d1d5db;
+							/* text-gray-300 */
+							font-size: 0.875rem;
+							/* text-sm */
+							font-weight: 500;
+							/* font-medium */
+							cursor: pointer;
+							overflow: hidden;
+							white-space: nowrap;
+							text-overflow: ellipsis;
+						}
+						
+						.file-select-button i {
+							flex-shrink: 0;
+						}
+						
+						.file-select-button span {
+							flex-grow: 1;
+							overflow: hidden;
+							white-space: nowrap;
+							text-overflow: ellipsis;
+							text-align: left;
+						}
+						
+						.file-select-button:focus {
+							outline: 2px solid #6366f1;
+							/* focus:ring-indigo-500 */
+							outline-offset: 2px;
+						}
+						
+						input[type="file"] {
+							display: none;
+						}
+					</style>
+					<div>
+						<label for="gameExecutable" class="block text-sm font-medium mb-1">Executable</label>
+						<button type="button" id="gameExecutableBtn" class="file-select-button" aria-label="Select executable file">
+							<i class="fas fa-file"></i>
+							<span>Select executable file</span>
+						</button>
+						<script>
+							document.getElementById('gameExecutableBtn').addEventListener('click', async function() {
+								appData.socket.send(JSON.stringify({
+									action: 'gameExecutable'
+								}));
+								disableApp();
+							});
+						</script>
+					</div>
+					<div>
+						<label for="gameExecLocation" class="block text-sm font-medium mb-1">Executable Location (Usually same as game)</label>
+						<button type="button" id="gameExecLocationBtn" class="file-select-button" aria-label="Select executable location folder">
+							<i class="fas fa-folder"></i>
+							<span>Select executable location</span>
+						</button>
+						<script>
+							document.getElementById('gameExecLocationBtn').addEventListener('click', async function() {
+								appData.socket.send(JSON.stringify({
+									action: 'gameExecLocation'
+								}));
+								disableApp();
+							});
+						</script>
+					</div>
+					<div class="flex justify-end space-x-4 mt-6">
+						<button type="button" id="cancelAddGame" class="px-4 py-2 bg-gray-600 hover:bg-gray-700 rounded-md font-semibold text-white transition-colors duration-200"> Cancel </button>
+						<button type="submit" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 rounded-md font-semibold text-white transition-colors duration-200" id="addGameBtn"> Add Game </button>
+					</div>
+				</form>
+			</div>
+		</div>
+		<script>
+			const profileBtn = document.getElementById('profileBtn');
+			const profileModal = document.getElementById('profileModal');
+			const closeProfile = document.getElementById('closeProfile');
+			profileBtn.addEventListener('click', () => {
+				profileModal.classList.remove('opacity-0', 'pointer-events-none');
+			});
+			closeProfile.addEventListener('click', () => {
+				profileModal.classList.add('opacity-0', 'pointer-events-none');
+			});
+			// Close modal on outside click
+			profileModal.addEventListener('click', (e) => {
+				if (e.target === profileModal) {
+					profileModal.classList.add('opacity-0', 'pointer-events-none');
+				}
+			});
+			// Add Game Modal logic
+			const addGameBtn = document.querySelector('button.bg-indigo-600');
+			const addGameModal = document.getElementById('addGameModal');
+			const cancelAddGame = document.getElementById('cancelAddGame');
+			const addGameForm = document.getElementById('addGameForm');
+			const editGameForm = document.getElementById('editGameForm');
+			const gameList = document.querySelector('section ul');
+			addGameBtn.addEventListener('click', () => {
+				addGameModal.classList.remove('opacity-0', 'pointer-events-none');
+			});
+			cancelAddGame.addEventListener('click', () => {
+				addGameModal.classList.add('opacity-0', 'pointer-events-none');
+				addGameForm.reset();
+			});
+			addGameModal.addEventListener('click', (e) => {
+				if (e.target === addGameModal) {
+					addGameModal.classList.add('opacity-0', 'pointer-events-none');
+					addGameForm.reset();
+				}
+			});
+			addGameForm.addEventListener('submit', (e) => {
+				e.preventDefault();
+			});
+			editGameForm.addEventListener('submit', (e) => {
+				e.preventDefault();
+			});
+			
+			// Highlight Library menu item as active
+			const menuItems = document.querySelectorAll('nav ul li');
+			menuItems.forEach((item) => {
+				if (item.textContent.trim() === 'Library') {
+					item.classList.add('bg-gray-700', 'text-white');
+				}
+			});
+		</script>
+	</main>
+	<div id="overlay" style="display: none;"></div>
+
+	<!-- Context Menu -->
+	<div class="fixed" id="context-menu" style="display: none;">
+		<div class="absolute bg-gray-900 text-white rounded-md shadow-lg py-2 w-48">
+			<div class="px-4 py-2 font-semibold text-sm text-gray-300" id="menu-name">Menu</div>
+			<div class="border-t border-gray-700"></div>
+			<ul>
+				<li class="px-4 py-2 hover:bg-gray-700 cursor-pointer" id="game-settings">Settings</li>
+				<li class="px-4 py-2 hover:bg-gray-700 cursor-pointer" id="game-delete">Delete</li>
+			</ul>
+		</div>
+	</div>
+	<style>
+		#overlay {
+			position: fixed;
+			top: 0;
+			left: 0;
+			right: 0;
+			bottom: 0;
+			background: rgba(0, 0, 0, 0.5);
+			z-index: 9999;
+		}
+	</style>
+	<!-- Load the scripts -->
+	<script src="/js/neutralino.js"></script>
+	<script src="/js/main.js"></script>
+	<script src="/js/app.js"></script>
+</body>
+</html>

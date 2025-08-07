@@ -1,0 +1,19 @@
+{
+  "name": "games-src-manager",
+  "version": "1.0.0",
+  "description": "The default template for a Neutralinojs app. It's possible to use your favorite frontend framework by using [these steps](https://neutralino.js.org/docs/getting-started/using-frontend-libraries).",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node index.js"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "child_process": "^1.0.2",
+    "express": "^5.1.0",
+    "mime-types": "^3.0.1",
+    "net": "^1.0.2",
+    "ws": "^8.18.1"
+  }
+}
